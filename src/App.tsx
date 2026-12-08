@@ -28,6 +28,11 @@ function App() {
       )
     );
   }
+  function deleteTask(id: string) {
+    setTasks((prevTasks) =>
+      prevTasks.filter((task) => task.id !== id)
+    );
+  }
   return (
     <main>
       <h1>Gestor estratégico de tareas</h1>
@@ -35,6 +40,7 @@ function App() {
       <TodoForm onAddTask={addTask} />
       <TodoList tasks={tasks}
         onToggleTask={toggleTask}
+        onDeleteTask={deleteTask}
       />
     </main>
   );

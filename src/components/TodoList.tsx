@@ -3,14 +3,11 @@ import TodoItem from "./TodoItem";
 
 interface TodoListProps {
     tasks: Task[];
-}
-
-interface TodoListProps {
-    tasks: Task[];
     onToggleTask: (id: string) => void;
+    onDeleteTask: (id: string) => void;
 }
 
-function TodoList({ tasks, onToggleTask }: TodoListProps) {
+function TodoList({ tasks, onToggleTask, onDeleteTask }: TodoListProps) {
     return (
         <section>
             {tasks.map((task) => (
@@ -18,6 +15,7 @@ function TodoList({ tasks, onToggleTask }: TodoListProps) {
                     key={task.id}
                     task={task}
                     onToggleTask={onToggleTask}
+                    onDeleteTask={onDeleteTask}
                 />
             ))}
         </section>

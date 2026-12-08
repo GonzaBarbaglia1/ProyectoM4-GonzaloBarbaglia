@@ -2,13 +2,11 @@ import type { Task } from "../types/task";
 
 interface TodoItemProps {
     task: Task;
-}
-interface TodoItemProps {
-    task: Task;
     onToggleTask: (id: string) => void;
+    onDeleteTask: (id: string) => void;
 }
 
-function TodoItem({ task, onToggleTask }: TodoItemProps) {
+function TodoItem({ task, onToggleTask, onDeleteTask }: TodoItemProps) {
     return (
         <article>
             <label>
@@ -24,6 +22,12 @@ function TodoItem({ task, onToggleTask }: TodoItemProps) {
             <span>
                 {task.completed ? "Completada" : "Pendiente"}
             </span>
+            <button
+                type="button"
+                onClick={() => onDeleteTask(task.id)}
+            >
+                Eliminar
+            </button>
         </article>
     );
 }
