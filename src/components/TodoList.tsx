@@ -5,9 +5,15 @@ interface TodoListProps {
     tasks: Task[];
     onToggleTask: (id: string) => void;
     onDeleteTask: (id: string) => void;
+    onEditTask: (id: string, title: string, description: string) => void;
 }
 
-function TodoList({ tasks, onToggleTask, onDeleteTask }: TodoListProps) {
+function TodoList({
+    tasks,
+    onToggleTask,
+    onDeleteTask,
+    onEditTask
+}: TodoListProps) {
     return (
         <section>
             {tasks.map((task) => (
@@ -16,6 +22,7 @@ function TodoList({ tasks, onToggleTask, onDeleteTask }: TodoListProps) {
                     task={task}
                     onToggleTask={onToggleTask}
                     onDeleteTask={onDeleteTask}
+                    onEditTask={onEditTask}
                 />
             ))}
         </section>

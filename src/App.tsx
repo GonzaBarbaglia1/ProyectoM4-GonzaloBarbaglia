@@ -33,6 +33,15 @@ function App() {
       prevTasks.filter((task) => task.id !== id)
     );
   }
+  function editTask(id: string, title: string, description: string) {
+    setTasks((prevTasks) =>
+      prevTasks.map((task) =>
+        task.id === id
+          ? { ...task, title, description }
+          : task
+      )
+    );
+  }
   return (
     <main>
       <h1>Gestor estratégico de tareas</h1>
@@ -41,6 +50,7 @@ function App() {
       <TodoList tasks={tasks}
         onToggleTask={toggleTask}
         onDeleteTask={deleteTask}
+        onEditTask={editTask}
       />
     </main>
   );
