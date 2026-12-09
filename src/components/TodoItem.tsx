@@ -37,7 +37,7 @@ function TodoItem({ task, onToggleTask, onDeleteTask, onEditTask }: TodoItemProp
         setIsEditing(false);
     }
     return (
-        <article>
+        <article className={`task-card ${task.completed ? "completed" : "pending"}`}>
             <label>
                 <input
                     type="checkbox"
@@ -69,25 +69,38 @@ function TodoItem({ task, onToggleTask, onDeleteTask, onEditTask }: TodoItemProp
                     <p>{task.description}</p>
                 </>
             )}
-            <span>
+            <span className="task-status">
                 {task.completed ? "Completada" : "Pendiente"}
             </span>
             {isEditing ? (
                 <>
-                    <button type="button" onClick={saveEditing}>
+                    <button
+                        className="btn-save"
+                        type="button"
+                        onClick={saveEditing}
+                    >
                         Guardar cambios
                     </button>
 
-                    <button type="button" onClick={cancelEditing}>
+                    <button
+                        className="btn-cancel"
+                        type="button"
+                        onClick={cancelEditing}
+                    >
                         Cancelar
                     </button>
                 </>
             ) : (
-                <button type="button" onClick={startEditing}>
+                <button
+                    className="btn-edit"
+                    type="button"
+                    onClick={startEditing}
+                >
                     Editar
                 </button>
             )}
             <button
+                className="btn-delete"
                 type="button"
                 onClick={() => onDeleteTask(task.id)}
             >
