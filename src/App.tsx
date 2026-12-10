@@ -1,83 +1,37 @@
-import { useState, useEffect } from "react";
-import type { Task } from "./types/task";
-import TodoForm from "./components/TodoForm";
-import TodoList from "./components/TodoList";
+import { Routes, Route, Navigate } from "react-router-dom";
+import { useAuth } from "./hooks/useAuth";
+import ProtectedRoute from "./routes/ProtectedRoute";
+import Dashboard from "./pages/Dashboard";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
 import "./App.css";
 
 function App() {
-  const [tasks, setTasks] = useState<Task[]>([]);
+    const { user, loading } = useAuth();
 
-  const totalTasks = tasks.length;
-  const pendingTasks = tasks.filter((task) => !task.completed).length;
-  const completedTasks = tasks.filter((task) => task.completed).length;
+    if (loading) {
+        return <p>Verificando sesión...</p>;
+    }
 
-  useEffect(() => {
-    document.title = `${pendingTasks} pendientes | Gestor de tareas`;
-  }, [pendingTasks]);
+    return (
+        <Routes>
+            <Route
+                path="/login"
+                element={user ? <Navigate to="/" replace /> : <Login />}
+            />
 
-  function addTask(title: string, description: string) {
-    const newTask: Task = {
-      id: crypto.randomUUID(),
-      title: title,
-      description: description,
-      completed: false,
-    };
+            <Route
+                path="/register"
+                element={user ? <Navigate to="/" replace /> : <Register />}
+            />
 
-    setTasks((prevTasks) => [...prevTasks, newTask]);
-  }
+            <Route element={<ProtectedRoute user={user} />}>
+                <Route path="/" element={<Dashboard />} />
+            </Route>
 
-  function toggleTask(id: string) {
-    setTasks((prevTasks) =>
-      prevTasks.map((task) =>
-        task.id === id
-          ? { ...task, completed: !task.completed }
-          : task
-      )
+            <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
     );
-  }
-  function deleteTask(id: string) {
-    setTasks((prevTasks) =>
-      prevTasks.filter((task) => task.id !== id)
-    );
-  }
-  function editTask(id: string, title: string, description: string) {
-    setTasks((prevTasks) =>
-      prevTasks.map((task) =>
-        task.id === id
-          ? { ...task, title, description }
-          : task
-      )
-    );
-  }
-  return (
-    <main>
-      <h1>Gestor estratégico de tareas</h1>
-
-      <section className="task-summary">
-        <div>
-          <h2>Total de tareas</h2>
-          <p>{totalTasks}</p>
-        </div>
-
-        <div>
-          <h2>Pendientes</h2>
-          <p>{pendingTasks}</p>
-        </div>
-
-        <div>
-          <h2>Completadas</h2>
-          <p>{completedTasks}</p>
-        </div>
-      </section>
-
-      <TodoForm onAddTask={addTask} />
-      <TodoList tasks={tasks}
-        onToggleTask={toggleTask}
-        onDeleteTask={deleteTask}
-        onEditTask={editTask}
-      />
-    </main>
-  );
 }
 
 export default App;
