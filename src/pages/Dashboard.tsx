@@ -1,11 +1,18 @@
 import { useState, useEffect } from "react";
-import type { Task } from "../types/task";
 import TodoForm from "../components/TodoForm";
 import TodoList from "../components/TodoList";
 import { logoutUser } from "../services/authService";
+import { useTasks } from "../hooks/useTasks";
+import { createTask, updateTask, toggleTask, deleteTask, } from "../services/taskService";
 
-function Dashboard() {
-  const [tasks, setTasks] = useState<Task[]>([]);
+
+interface DashboardProps {
+  userId: string;
+}
+
+function Dashboard({ userId }: DashboardProps) {
+  const { tasks, loading, error } = useTasks(userId);
+  const [taskError, setTaskError] = useState<string>("");
 
   const totalTasks = tasks.length;
   const pendingTasks = tasks.filter((task) => !task.completed).length;
@@ -30,39 +37,54 @@ function Dashboard() {
     document.title = `${pendingTasks} pendientes | Gestor de tareas`;
   }, [pendingTasks]);
 
-  function addTask(title: string, description: string) {
-    const newTask: Task = {
-      id: crypto.randomUUID(),
-      title: title,
-      description: description,
-      completed: false,
-    };
+  async function handleAddTask(title: string, description: string) {
+    setTaskError("");
 
-    setTasks((prevTasks) => [...prevTasks, newTask]);
+    try {
+      await createTask(title, description, userId);
+    } catch (error) {
+      setTaskError("No se pudo crear la tarea.");
+      throw error;
+    }
   }
 
-  function toggleTask(id: string) {
-    setTasks((prevTasks) =>
-      prevTasks.map((task) =>
-        task.id === id
-          ? { ...task, completed: !task.completed }
-          : task
-      )
-    );
+  async function handleToggleTask(id: string) {
+    setTaskError("");
+
+    const task = tasks.find((task) => task.id === id);
+
+    if (!task) return;
+
+    try {
+      await toggleTask(id, task.completed);
+    } catch {
+      setTaskError("No se pudo actualizar la tarea.");
+    }
   }
-  function deleteTask(id: string) {
-    setTasks((prevTasks) =>
-      prevTasks.filter((task) => task.id !== id)
-    );
+
+  async function handleDeleteTask(id: string) {
+    setTaskError("");
+
+    try {
+      await deleteTask(id);
+    } catch {
+      setTaskError("No se pudo eliminar la tarea.");
+    }
   }
-  function editTask(id: string, title: string, description: string) {
-    setTasks((prevTasks) =>
-      prevTasks.map((task) =>
-        task.id === id
-          ? { ...task, title, description }
-          : task
-      )
-    );
+
+  async function handleEditTask(
+    id: string,
+    title: string,
+    description: string
+  ) {
+    setTaskError("");
+
+    try {
+      await updateTask(id, title, description);
+    } catch (error) {
+      setTaskError("No se pudo editar la tarea.");
+      throw error;
+    }
   }
   return (
     <main>
@@ -93,13 +115,22 @@ function Dashboard() {
           <p>{completedTasks}</p>
         </div>
       </section>
+      <TodoForm onAddTask={handleAddTask} />
 
-      <TodoForm onAddTask={addTask} />
-      <TodoList tasks={tasks}
-        onToggleTask={toggleTask}
-        onDeleteTask={deleteTask}
-        onEditTask={editTask}
-      />
+      {taskError && <p role="alert">{taskError}</p>}
+
+      {loading ? (
+        <p>Cargando tareas...</p>
+      ) : error ? (
+        <p role="alert">{error}</p>
+      ) : (
+        <TodoList
+          tasks={tasks}
+          onToggleTask={handleToggleTask}
+          onDeleteTask={handleDeleteTask}
+          onEditTask={handleEditTask}
+        />
+      )}
     </main>
   );
 }

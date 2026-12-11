@@ -2,26 +2,33 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 
 interface TodoFormProps {
-    onAddTask: (title: string, description: string) => void;
+    onAddTask: (title: string, description: string) => Promise<void>;
 }
 
 function TodoForm({ onAddTask }: TodoFormProps) {
     const [title, setTitle] = useState<string>("");
     const [description, setDescription] = useState<string>("");
-
-    function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    const [saving, setSaving] = useState<boolean>(false);
+    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
-        if (!title.trim() || !description.trim()) {
+        if (!title.trim() || !description.trim() || saving) {
             return;
         }
 
-        onAddTask(title.trim(), description.trim());
+        setSaving(true);
 
-        setTitle("");
-        setDescription("");
+        try {
+            await onAddTask(title.trim(), description.trim());
+
+            setTitle("");
+            setDescription("");
+        } catch {
+            // Conservamos los campos si falla el guardado.
+        } finally {
+            setSaving(false);
+        }
     }
-
     return (
         <form onSubmit={handleSubmit}>
             <label htmlFor="title">Título</label>
@@ -30,6 +37,7 @@ function TodoForm({ onAddTask }: TodoFormProps) {
                 type="text"
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
+                disabled={saving}
                 required
             />
 
@@ -38,10 +46,13 @@ function TodoForm({ onAddTask }: TodoFormProps) {
                 id="description"
                 value={description}
                 onChange={(event) => setDescription(event.target.value)}
+                disabled={saving}
                 required
             />
 
-            <button type="submit">Agregar tarea</button>
+            <button type="submit" disabled={saving}>
+                {saving ? "Guardando..." : "Agregar tarea"}
+            </button>
         </form>
     );
 }

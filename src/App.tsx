@@ -26,7 +26,12 @@ function App() {
             />
 
             <Route element={<ProtectedRoute user={user} />}>
-                <Route path="/" element={<Dashboard />} />
+                <Route
+                    path="/"
+                    element={
+                        user ? <Dashboard key={user.uid} userId={user.uid} /> : null
+                    }
+                />
             </Route>
 
             <Route path="*" element={<Navigate to="/" replace />} />

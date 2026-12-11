@@ -6,7 +6,7 @@ interface TodoItemProps {
     task: Task;
     onToggleTask: (id: string) => void;
     onDeleteTask: (id: string) => void;
-    onEditTask: (id: string, title: string, description: string) => void;
+    onEditTask: (id: string, title: string, description: string) => Promise<void>;
 }
 
 function TodoItem({ task, onToggleTask, onDeleteTask, onEditTask }: TodoItemProps) {
@@ -17,19 +17,33 @@ function TodoItem({ task, onToggleTask, onDeleteTask, onEditTask }: TodoItemProp
 
     const [editedDescription, setEditedDescription] = useState<string>(task.description);
 
+    const [saving, setSaving] = useState<boolean>(false);
+
     function startEditing() {
         setEditedTitle(task.title);
         setEditedDescription(task.description);
         setIsEditing(true);
     }
-    function saveEditing() {
-        if (!editedTitle.trim() || !editedDescription.trim()) {
+    async function saveEditing() {
+        if (!editedTitle.trim() || !editedDescription.trim() || saving) {
             return;
         }
 
-        onEditTask(task.id, editedTitle.trim(), editedDescription.trim());
+        setSaving(true);
 
-        setIsEditing(false);
+        try {
+            await onEditTask(
+                task.id,
+                editedTitle.trim(),
+                editedDescription.trim()
+            );
+
+            setIsEditing(false);
+        } catch {
+            // Conservamos la edición si falla el guardado.
+        } finally {
+            setSaving(false);
+        }
     }
     function cancelEditing() {
         setEditedTitle(task.title);
@@ -43,6 +57,7 @@ function TodoItem({ task, onToggleTask, onDeleteTask, onEditTask }: TodoItemProp
                     type="checkbox"
                     checked={task.completed}
                     onChange={() => onToggleTask(task.id)}
+                    disabled={saving}
                 />
                 Marcar como completada
             </label>
@@ -54,6 +69,7 @@ function TodoItem({ task, onToggleTask, onDeleteTask, onEditTask }: TodoItemProp
                         type="text"
                         value={editedTitle}
                         onChange={(event) => setEditedTitle(event.target.value)}
+                        disabled={saving}
                     />
 
                     <label htmlFor={`description-${task.id}`}>Descripción</label>
@@ -61,6 +77,7 @@ function TodoItem({ task, onToggleTask, onDeleteTask, onEditTask }: TodoItemProp
                         id={`description-${task.id}`}
                         value={editedDescription}
                         onChange={(event) => setEditedDescription(event.target.value)}
+                        disabled={saving}
                     />
                 </div>
             ) : (
@@ -78,14 +95,16 @@ function TodoItem({ task, onToggleTask, onDeleteTask, onEditTask }: TodoItemProp
                         className="btn-save"
                         type="button"
                         onClick={saveEditing}
+                        disabled={saving}
                     >
-                        Guardar cambios
+                        {saving ? "Guardando..." : "Guardar cambios"}
                     </button>
 
                     <button
                         className="btn-cancel"
                         type="button"
                         onClick={cancelEditing}
+                        disabled={saving}
                     >
                         Cancelar
                     </button>
@@ -103,6 +122,7 @@ function TodoItem({ task, onToggleTask, onDeleteTask, onEditTask }: TodoItemProp
                 className="btn-delete"
                 type="button"
                 onClick={() => onDeleteTask(task.id)}
+                disabled={saving}
             >
                 Eliminar
             </button>

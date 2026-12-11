@@ -5,7 +5,7 @@ interface TodoListProps {
     tasks: Task[];
     onToggleTask: (id: string) => void;
     onDeleteTask: (id: string) => void;
-    onEditTask: (id: string, title: string, description: string) => void;
+    onEditTask: (id: string, title: string, description: string) => Promise<void>;
 }
 
 function TodoList({
