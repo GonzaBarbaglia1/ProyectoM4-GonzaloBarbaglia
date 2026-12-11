@@ -9,6 +9,7 @@ import {
 } from "../services/authService";
 import { useTasks } from "../hooks/useTasks";
 import { createTask, updateTask, toggleTask, deleteTask, } from "../services/taskService";
+import { sendTaskSummary } from "../services/emailService";
 
 
 interface DashboardProps {
@@ -18,7 +19,9 @@ interface DashboardProps {
 function Dashboard({ userId }: DashboardProps) {
   const { tasks, loading, error } = useTasks(userId);
   const [taskError, setTaskError] = useState<string>("");
-
+  const [sendingEmail, setSendingEmail] = useState<boolean>(false);
+  const [emailMessage, setEmailMessage] = useState<string>("");
+  const [emailError, setEmailError] = useState<string>("");
   const totalTasks = tasks.length;
   const pendingTasks = tasks.filter((task) => !task.completed).length;
   const completedTasks = tasks.filter((task) => task.completed).length;
@@ -83,6 +86,28 @@ function Dashboard({ userId }: DashboardProps) {
       setVerificationError("No se pudo comprobar la verificación.");
     } finally {
       setVerifying(false);
+    }
+  }
+
+  async function handleSendSummary() {
+    setEmailMessage("");
+    setEmailError("");
+    setSendingEmail(true);
+
+    try {
+      await sendTaskSummary();
+
+      setEmailMessage(
+        "Resumen enviado correctamente a tu correo."
+      );
+    } catch (error) {
+      setEmailError(
+        error instanceof Error
+          ? error.message
+          : "No se pudo enviar el resumen."
+      );
+    } finally {
+      setSendingEmail(false);
     }
   }
   useEffect(() => {
@@ -196,6 +221,31 @@ function Dashboard({ userId }: DashboardProps) {
           <h2>Completadas</h2>
           <p>{completedTasks}</p>
         </div>
+      </section>
+      <section className="email-summary">
+        <button
+          type="button"
+          onClick={handleSendSummary}
+          disabled={
+            sendingEmail ||
+            !emailVerified ||
+            loading ||
+            !!error ||
+            tasks.length === 0
+          }
+        >
+          {sendingEmail
+            ? "Enviando resumen..."
+            : "Enviar resumen por correo"}
+        </button>
+
+        {emailMessage && (
+          <p role="status">{emailMessage}</p>
+        )}
+
+        {emailError && (
+          <p role="alert">{emailError}</p>
+        )}
       </section>
       <TodoForm onAddTask={handleAddTask} />
 
