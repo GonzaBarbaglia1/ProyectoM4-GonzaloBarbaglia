@@ -1,7 +1,12 @@
 import { useState, useEffect } from "react";
 import TodoForm from "../components/TodoForm";
 import TodoList from "../components/TodoList";
-import { logoutUser } from "../services/authService";
+import { auth } from "../services/firebase";
+import {
+  logoutUser,
+  verifyUserEmail,
+  refreshEmailVerification
+} from "../services/authService";
 import { useTasks } from "../hooks/useTasks";
 import { createTask, updateTask, toggleTask, deleteTask, } from "../services/taskService";
 
@@ -19,6 +24,12 @@ function Dashboard({ userId }: DashboardProps) {
   const completedTasks = tasks.filter((task) => task.completed).length;
   const [logoutError, setLogoutError] = useState<string>("");
   const [loggingOut, setLoggingOut] = useState<boolean>(false);
+  const [verifying, setVerifying] = useState<boolean>(false);
+  const [verificationMessage, setVerificationMessage] = useState<string>("");
+  const [verificationError, setVerificationError] = useState<string>("");
+  const [emailVerified, setEmailVerified] = useState<boolean>(
+    auth.currentUser?.emailVerified ?? false
+  );
 
   async function handleLogout() {
     setLogoutError("");
@@ -33,6 +44,47 @@ function Dashboard({ userId }: DashboardProps) {
     }
   }
 
+  async function handleVerifyEmail() {
+    setVerificationMessage("");
+    setVerificationError("");
+    setVerifying(true);
+
+    try {
+      await verifyUserEmail();
+
+      setVerificationMessage(
+        "Si tu correo aún no está verificado, revisá tu bandeja de entrada."
+      );
+    } catch {
+      setVerificationError(
+        "No se pudo solicitar la verificación del correo."
+      );
+    } finally {
+      setVerifying(false);
+    }
+  }
+
+  async function handleRefreshVerification() {
+    setVerificationMessage("");
+    setVerificationError("");
+    setVerifying(true);
+
+    try {
+      const verified = await refreshEmailVerification();
+
+      setEmailVerified(verified);
+
+      if (verified) {
+        setVerificationMessage("Correo verificado correctamente.");
+      } else {
+        setVerificationError("Tu correo todavía no está verificado.");
+      }
+    } catch {
+      setVerificationError("No se pudo comprobar la verificación.");
+    } finally {
+      setVerifying(false);
+    }
+  }
   useEffect(() => {
     document.title = `${pendingTasks} pendientes | Gestor de tareas`;
   }, [pendingTasks]);
@@ -96,6 +148,36 @@ function Dashboard({ userId }: DashboardProps) {
       >
         {loggingOut ? "Cerrando sesión..." : "Cerrar sesión"}
       </button>
+
+      {!emailVerified ? (
+        <div>
+          <button
+            type="button"
+            onClick={handleVerifyEmail}
+            disabled={verifying}
+          >
+            Verificar correo
+          </button>
+
+          <button
+            type="button"
+            onClick={handleRefreshVerification}
+            disabled={verifying}
+          >
+            Ya verifiqué mi correo
+          </button>
+        </div>
+      ) : (
+        <p>Correo electrónico verificado.</p>
+      )}
+
+      {verificationMessage && (
+        <p role="status">{verificationMessage}</p>
+      )}
+
+      {verificationError && (
+        <p role="alert">{verificationError}</p>
+      )}
 
       {logoutError && <p role="alert">{logoutError}</p>}
 
