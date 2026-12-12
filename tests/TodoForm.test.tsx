@@ -61,4 +61,32 @@ describe("TodoForm", () => {
         );
     });
 
+    it("debe conservar los datos si falla la creación", async () => {
+        const onAddTask = vi.fn().mockRejectedValue(
+            new Error("Error de conexión")
+        );
+
+        const user = userEvent.setup();
+
+        render(<TodoForm onAddTask={onAddTask} />);
+
+        const title = screen.getByRole("textbox", {
+            name: /título/i
+        });
+
+        const description = screen.getByRole("textbox", {
+            name: /descripción/i
+        });
+
+        await user.type(title, "Estudiar React");
+        await user.type(description, "Repasar componentes");
+
+        await user.click(screen.getByRole("button", {
+            name: /agregar tarea/i
+        }));
+
+        expect(onAddTask).toHaveBeenCalledTimes(1);
+        expect(title).toHaveValue("Estudiar React");
+        expect(description).toHaveValue("Repasar componentes");
+    });
 });
