@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { adminAuth, adminDb } from "../server/firebaseAdmin";
 import { sendEmail } from "../server/emailService";
+import { canSendEmail } from "../server/rateLimit";
 
 export default async function handler(
     req: VercelRequest,
@@ -83,6 +84,13 @@ ${taskDetails}
 
 Gestor estratégico de tareas.`;
 
+        const allowed = await canSendEmail(userId);
+
+        if (!allowed) {
+            return res.status(429).json({
+                error: "Debés esperar 60 segundos antes de enviar otro resumen.",
+            });
+        }
         await sendEmail(email, subject, body);
 
         return res.status(200).json({
