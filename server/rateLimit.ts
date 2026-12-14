@@ -1,4 +1,4 @@
-import { adminDb } from "./firebaseAdmin";
+import { adminDb } from "./firebaseAdmin.js";
 
 const EMAIL_INTERVAL = 60_000;
 const DAILY_LIMIT = 50;

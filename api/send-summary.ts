@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { adminAuth, adminDb } from "../server/firebaseAdmin";
-import { sendEmail } from "../server/emailService";
-import { canSendEmail } from "../server/rateLimit";
+import { adminAuth, adminDb } from "../server/firebaseAdmin.js";
+import { sendEmail } from "../server/emailService.js";
+import { canSendEmail } from "../server/rateLimit.js";
 
 export default async function handler(
     req: VercelRequest,
