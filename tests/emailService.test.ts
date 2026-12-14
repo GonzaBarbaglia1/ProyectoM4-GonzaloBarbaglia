@@ -50,5 +50,17 @@ describe("Servicio de correo", () => {
             "No se pudo enviar el resumen."
         );
     });
+    it("debe manejar respuestas del servidor que no sean JSON", async () => {
+        vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+            ok: false,
+            json: vi.fn().mockRejectedValue(
+                new SyntaxError("Respuesta no válida")
+            ),
+        }));
+
+        await expect(sendTaskSummary()).rejects.toThrow(
+            "No se pudo enviar el resumen."
+        );
+    });
 
 });

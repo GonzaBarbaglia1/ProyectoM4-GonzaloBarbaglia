@@ -16,11 +16,11 @@ export async function sendTaskSummary(): Promise<void> {
         },
     });
 
-    const data = await response.json();
+    const data = await response.json().catch(() => null);
 
-    if (!response.ok) {
+    if (!response.ok || !data) {
         throw new Error(
-            data.error || "No se pudo enviar el resumen."
+            data?.error || "No se pudo enviar el resumen."
         );
     }
 }
