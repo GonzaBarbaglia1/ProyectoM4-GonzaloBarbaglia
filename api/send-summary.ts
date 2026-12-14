@@ -88,9 +88,10 @@ Gestor estratégico de tareas.`;
 
         if (!allowed) {
             return res.status(429).json({
-                error: "Debés esperar 60 segundos antes de enviar otro resumen.",
+                error: "Se alcanzó el límite de envíos. Esperá 60 segundos antes de volver a intentar. Si alcanzaste el límite diario global, intentá mañana.",
             });
         }
+
         await sendEmail(email, subject, body);
 
         return res.status(200).json({
