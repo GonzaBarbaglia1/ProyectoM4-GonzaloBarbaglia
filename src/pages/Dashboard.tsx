@@ -10,12 +10,14 @@ import { useTasks } from "../hooks/useTasks";
 import { createTask, updateTask, toggleTask, deleteTask, } from "../services/taskService";
 import { sendTaskSummary } from "../services/emailService";
 
+type TaskFilter = "all" | "completed" | "pending";
 
 interface DashboardProps {
   userId: string;
 }
 
 function Dashboard({ userId }: DashboardProps) {
+  const [filter, setFilter] = useState<TaskFilter>("all");
   const { tasks, loading, error } = useTasks(userId);
   const [taskError, setTaskError] = useState<string>("");
   const [sendingEmail, setSendingEmail] = useState<boolean>(false);
@@ -24,6 +26,17 @@ function Dashboard({ userId }: DashboardProps) {
   const totalTasks = tasks.length;
   const pendingTasks = tasks.filter((task) => !task.completed).length;
   const completedTasks = tasks.filter((task) => task.completed).length;
+  const filteredTasks = tasks.filter((task) => {
+    if (filter === "completed") {
+      return task.completed;
+    }
+
+    if (filter === "pending") {
+      return !task.completed;
+    }
+
+    return true;
+  });
   const [logoutError, setLogoutError] = useState<string>("");
   const [loggingOut, setLoggingOut] = useState<boolean>(false);
   const [verificationError, setVerificationError] = useState<string>("");
@@ -247,6 +260,35 @@ function Dashboard({ userId }: DashboardProps) {
       </section>
       <TodoForm onAddTask={handleAddTask} />
 
+      <section className="task-filters" aria-label="Filtrar tareas">
+        <button
+          type="button"
+          className={filter === "all" ? "active" : ""}
+          aria-pressed={filter === "all"}
+          onClick={() => setFilter("all")}
+        >
+          Todas
+        </button>
+
+        <button
+          type="button"
+          className={filter === "completed" ? "active" : ""}
+          aria-pressed={filter === "completed"}
+          onClick={() => setFilter("completed")}
+        >
+          Realizadas
+        </button>
+
+        <button
+          type="button"
+          className={filter === "pending" ? "active" : ""}
+          aria-pressed={filter === "pending"}
+          onClick={() => setFilter("pending")}
+        >
+          Pendientes
+        </button>
+      </section>
+
       {taskError && <p role="alert">{taskError}</p>}
 
       {loading ? (
@@ -255,7 +297,7 @@ function Dashboard({ userId }: DashboardProps) {
         <p role="alert">{error}</p>
       ) : (
         <TodoList
-          tasks={tasks}
+          tasks={filteredTasks}
           onToggleTask={handleToggleTask}
           onDeleteTask={handleDeleteTask}
           onEditTask={handleEditTask}

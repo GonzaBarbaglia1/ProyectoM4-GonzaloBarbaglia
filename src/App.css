@@ -433,3 +433,41 @@ article button:hover:not(:disabled) {
   padding: 12px;
   font-size: 0.9rem;
 }
+
+/* ==============================
+   FILTROS DE TAREAS
+   ============================== */
+
+.task-filters {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.task-filters button {
+  flex: 1;
+  padding: 12px 6px;
+  background-color: #14243b;
+  color: #f3e5c3;
+  border: 1px solid #776238;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: bold;
+}
+
+.task-filters button:hover {
+  background-color: #263b55;
+}
+
+.task-filters button.active {
+  background-color: #d4af37;
+  color: #080f20;
+  border-color: #d4af37;
+}
+
+@media (min-width: 768px) {
+  .task-filters button {
+    font-size: 1rem;
+    padding: 14px 20px;
+  }
+}
