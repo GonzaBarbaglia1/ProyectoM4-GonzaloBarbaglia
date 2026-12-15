@@ -4,7 +4,6 @@ import TodoList from "../components/TodoList";
 import { auth } from "../services/firebase";
 import {
   logoutUser,
-  verifyUserEmail,
   refreshEmailVerification
 } from "../services/authService";
 import { useTasks } from "../hooks/useTasks";
@@ -27,8 +26,6 @@ function Dashboard({ userId }: DashboardProps) {
   const completedTasks = tasks.filter((task) => task.completed).length;
   const [logoutError, setLogoutError] = useState<string>("");
   const [loggingOut, setLoggingOut] = useState<boolean>(false);
-  const [verifying, setVerifying] = useState<boolean>(false);
-  const [verificationMessage, setVerificationMessage] = useState<string>("");
   const [verificationError, setVerificationError] = useState<string>("");
   const [emailVerified, setEmailVerified] = useState<boolean>(
     auth.currentUser?.emailVerified ?? false
@@ -47,48 +44,64 @@ function Dashboard({ userId }: DashboardProps) {
     }
   }
 
-  async function handleVerifyEmail() {
-    setVerificationMessage("");
-    setVerificationError("");
-    setVerifying(true);
+  useEffect(() => {
+    if (emailVerified) return;
 
-    try {
-      await verifyUserEmail();
+    let active = true;
+    let checking = false;
 
-      setVerificationMessage(
-        "Si tu correo aún no está verificado, revisá tu bandeja de entrada."
-      );
-    } catch {
-      setVerificationError(
-        "No se pudo solicitar la verificación del correo."
-      );
-    } finally {
-      setVerifying(false);
-    }
-  }
+    async function checkEmailVerification() {
+      if (!active || checking) return;
 
-  async function handleRefreshVerification() {
-    setVerificationMessage("");
-    setVerificationError("");
-    setVerifying(true);
+      checking = true;
 
-    try {
-      const verified = await refreshEmailVerification();
+      try {
+        const verified = await refreshEmailVerification();
 
-      setEmailVerified(verified);
-
-      if (verified) {
-        setVerificationMessage("Correo verificado correctamente.");
-      } else {
-        setVerificationError("Tu correo todavía no está verificado.");
+        if (active) {
+          setEmailVerified(verified);
+          setVerificationError("");
+        }
+      } catch {
+        if (active) {
+          setVerificationError(
+            "No se pudo comprobar la verificación del correo."
+          );
+        }
+      } finally {
+        checking = false;
       }
-    } catch {
-      setVerificationError("No se pudo comprobar la verificación.");
-    } finally {
-      setVerifying(false);
     }
-  }
 
+    function handleVisibilityChange() {
+      if (document.visibilityState === "visible") {
+        void checkEmailVerification();
+      }
+    }
+
+    void checkEmailVerification();
+
+    window.addEventListener("focus", checkEmailVerification);
+
+    document.addEventListener(
+      "visibilitychange",
+      handleVisibilityChange
+    );
+
+    return () => {
+      active = false;
+
+      window.removeEventListener(
+        "focus",
+        checkEmailVerification
+      );
+
+      document.removeEventListener(
+        "visibilitychange",
+        handleVisibilityChange
+      );
+    };
+  }, [emailVerified]);
   async function handleSendSummary() {
     setEmailMessage("");
     setEmailError("");
@@ -174,30 +187,15 @@ function Dashboard({ userId }: DashboardProps) {
         {loggingOut ? "Cerrando sesión..." : "Cerrar sesión"}
       </button>
 
-      {!emailVerified ? (
-        <div>
-          <button
-            type="button"
-            onClick={handleVerifyEmail}
-            disabled={verifying}
-          >
-            Verificar correo
-          </button>
-
-          <button
-            type="button"
-            onClick={handleRefreshVerification}
-            disabled={verifying}
-          >
-            Ya verifiqué mi correo
-          </button>
-        </div>
+      {emailVerified ? (
+        <p role="status" className="verification-success">
+          Correo electrónico verificado.
+        </p>
       ) : (
-        <p>Correo electrónico verificado.</p>
-      )}
-
-      {verificationMessage && (
-        <p role="status">{verificationMessage}</p>
+        <p className="verification-pending">
+          Correo pendiente de verificación.
+          Revisá tu bandeja de entrada.
+        </p>
       )}
 
       {verificationError && (

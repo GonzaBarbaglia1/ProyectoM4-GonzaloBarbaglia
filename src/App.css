@@ -415,3 +415,21 @@ article button:hover:not(:disabled) {
     padding: 26px;
   }
 }
+
+.verification-pending {
+  background-color: #392d1e;
+  color: #e8ca76;
+  border: 1px solid #776238;
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 0.9rem;
+}
+
+.verification-success {
+  background-color: #204b39;
+  color: #c3f3d3;
+  border: 1px solid #397458;
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 0.9rem;
+}
