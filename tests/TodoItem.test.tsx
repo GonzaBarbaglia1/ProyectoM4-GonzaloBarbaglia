@@ -81,4 +81,66 @@ describe("TodoItem", () => {
             task.description
         );
     });
+    it("debe permitir editar una tarea y eliminar su descripción", async () => {
+        const user = userEvent.setup();
+        const onEditTask = vi.fn().mockResolvedValue(undefined);
+
+        render(
+            <TodoItem
+                task={task}
+                onToggleTask={vi.fn()}
+                onDeleteTask={vi.fn()}
+                onEditTask={onEditTask}
+            />
+        );
+
+        await user.click(screen.getByRole("button", {
+            name: /editar/i
+        }));
+
+        const description = screen.getByRole("textbox", {
+            name: /descripción/i
+        });
+
+        await user.clear(description);
+
+        await user.click(screen.getByRole("button", {
+            name: /guardar/i
+        }));
+
+        expect(onEditTask).toHaveBeenCalledWith(
+            task.id,
+            task.title,
+            ""
+        );
+    });
+    it("no debe permitir guardar una tarea sin título", async () => {
+        const user = userEvent.setup();
+        const onEditTask = vi.fn().mockResolvedValue(undefined);
+
+        render(
+            <TodoItem
+                task={task}
+                onToggleTask={vi.fn()}
+                onDeleteTask={vi.fn()}
+                onEditTask={onEditTask}
+            />
+        );
+
+        await user.click(screen.getByRole("button", {
+            name: /editar/i
+        }));
+
+        const title = screen.getByRole("textbox", {
+            name: /título/i
+        });
+
+        await user.clear(title);
+
+        await user.click(screen.getByRole("button", {
+            name: /guardar/i
+        }));
+
+        expect(onEditTask).not.toHaveBeenCalled();
+    });
 });

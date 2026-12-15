@@ -21,7 +21,8 @@ describe("TodoForm", () => {
     });
 
     // Prueba 2: validación de campos vacíos
-    it("no debe crear una tarea con campos vacíos", async () => {
+    // Prueba 2: validación del título obligatorio
+    it("no debe crear una tarea sin título", async () => {
         const onAddTask = vi.fn().mockResolvedValue(undefined);
         const user = userEvent.setup();
 
@@ -88,5 +89,45 @@ describe("TodoForm", () => {
         expect(onAddTask).toHaveBeenCalledTimes(1);
         expect(title).toHaveValue("Estudiar React");
         expect(description).toHaveValue("Repasar componentes");
+    });
+
+    // Prueba 5: creación sin descripción
+    it("debe crear una tarea sin descripción", async () => {
+        const onAddTask = vi.fn().mockResolvedValue(undefined);
+        const user = userEvent.setup();
+
+        render(<TodoForm onAddTask={onAddTask} />);
+
+        await user.type(
+            screen.getByRole("textbox", { name: /título/i }),
+            "Estudiar React"
+        );
+
+        await user.click(screen.getByRole("button", {
+            name: /agregar tarea/i
+        }));
+
+        expect(onAddTask).toHaveBeenCalledWith(
+            "Estudiar React",
+            ""
+        );
+    });
+    // Prueba 6: descripción sin título
+    it("no debe crear una tarea con descripción pero sin título", async () => {
+        const onAddTask = vi.fn().mockResolvedValue(undefined);
+        const user = userEvent.setup();
+
+        render(<TodoForm onAddTask={onAddTask} />);
+
+        await user.type(
+            screen.getByRole("textbox", { name: /descripción/i }),
+            "Repasar componentes"
+        );
+
+        await user.click(screen.getByRole("button", {
+            name: /agregar tarea/i
+        }));
+
+        expect(onAddTask).not.toHaveBeenCalled();
     });
 });

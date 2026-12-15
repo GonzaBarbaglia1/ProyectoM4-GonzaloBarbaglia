@@ -25,7 +25,7 @@ function TodoItem({ task, onToggleTask, onDeleteTask, onEditTask }: TodoItemProp
         setIsEditing(true);
     }
     async function saveEditing() {
-        if (!editedTitle.trim() || !editedDescription.trim() || saving) {
+        if (!editedTitle.trim() || saving) {
             return;
         }
 
@@ -72,7 +72,9 @@ function TodoItem({ task, onToggleTask, onDeleteTask, onEditTask }: TodoItemProp
                         disabled={saving}
                     />
 
-                    <label htmlFor={`description-${task.id}`}>Descripción</label>
+                    <label htmlFor={`description-${task.id}`}>
+                        Descripción (opcional)
+                    </label>
                     <textarea
                         id={`description-${task.id}`}
                         value={editedDescription}
@@ -82,8 +84,12 @@ function TodoItem({ task, onToggleTask, onDeleteTask, onEditTask }: TodoItemProp
                 </div>
             ) : (
                 <>
-                    <h2>{task.title}</h2>
-                    <p>{task.description}</p>
+                    <>
+                        <h2>{task.title}</h2>
+                        {task.description.trim() && (
+                            <p>{task.description}</p>
+                        )}
+                    </>
                 </>
             )}
             <span className="task-status">

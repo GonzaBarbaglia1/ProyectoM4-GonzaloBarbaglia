@@ -16,7 +16,7 @@ const tasksCollection = collection(db, "tasks");
 
 export async function createTask(
     title: string,
-    description: string,
+    description: "",
     userId: string
 ) {
     await addDoc(tasksCollection, {
@@ -30,7 +30,7 @@ export async function createTask(
 export async function updateTask(
     id: string,
     title: string,
-    description: string
+    description: ""
 ) {
     const taskRef = doc(db, "tasks", id);
 

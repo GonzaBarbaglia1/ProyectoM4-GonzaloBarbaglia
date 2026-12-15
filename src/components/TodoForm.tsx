@@ -12,7 +12,7 @@ function TodoForm({ onAddTask }: TodoFormProps) {
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
-        if (!title.trim() || !description.trim() || saving) {
+        if (!title.trim() || saving) {
             return;
         }
 
@@ -41,15 +41,14 @@ function TodoForm({ onAddTask }: TodoFormProps) {
                 required
             />
 
-            <label htmlFor="description">Descripción</label>
+            <label htmlFor="description">Descripción (opcional)</label>
             <textarea
                 id="description"
                 value={description}
                 onChange={(event) => setDescription(event.target.value)}
+                placeholder="Agregá una descripción si lo necesitás"
                 disabled={saving}
-                required
             />
-
             <button type="submit" disabled={saving}>
                 {saving ? "Guardando..." : "Agregar tarea"}
             </button>
