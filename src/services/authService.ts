@@ -2,7 +2,9 @@ import {
     createUserWithEmailAndPassword,
     signInWithEmailAndPassword,
     signOut,
-    sendEmailVerification
+    sendEmailVerification,
+    GoogleAuthProvider,
+    signInWithPopup
 } from "firebase/auth";
 
 import { auth } from "./firebase";
@@ -31,6 +33,12 @@ export async function loginUser(
         email,
         password
     );
+}
+
+export async function loginWithGoogle() {
+    const provider = new GoogleAuthProvider();
+
+    return await signInWithPopup(auth, provider);
 }
 
 export async function logoutUser() {

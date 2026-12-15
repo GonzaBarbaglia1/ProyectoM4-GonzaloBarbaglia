@@ -471,3 +471,37 @@ article button:hover:not(:disabled) {
     padding: 14px 20px;
   }
 }
+
+/* Separador de métodos de autenticación */
+
+.login-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0;
+  color: var(--color-muted);
+}
+
+.login-divider::before,
+.login-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+}
+
+/* Botón de autenticación con Google */
+
+main>form .btn-google {
+  background: #ffffff;
+  color: #333333;
+  border: 1px solid #dadce0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+main>form .btn-google:hover:not(:disabled) {
+  background: #e8eaed;
+}

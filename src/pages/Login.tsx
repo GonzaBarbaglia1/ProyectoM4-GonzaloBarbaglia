@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { SubmitEvent } from "react";
 import { FirebaseError } from "firebase/app";
-import { loginUser } from "../services/authService";
+import { loginUser, loginWithGoogle } from "../services/authService";
 import { Link } from "react-router-dom";
 
 function Login() {
@@ -9,10 +9,13 @@ function Login() {
     const [password, setPassword] = useState<string>("");
     const [error, setError] = useState<string>("");
     const [loading, setLoading] = useState<boolean>(false);
+    const [googleLoading, setGoogleLoading] = useState<boolean>(false);
     const [success, setSuccess] = useState<boolean>(false);
 
     async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
+
+        if (loading || googleLoading) return;
 
         setError("");
         setSuccess(false);
@@ -54,6 +57,47 @@ function Login() {
         }
     }
 
+    async function handleGoogleLogin() {
+        if (loading || googleLoading) return;
+
+        setError("");
+        setSuccess(false);
+        setGoogleLoading(true);
+
+        try {
+            await loginWithGoogle();
+            setSuccess(true);
+            setPassword("");
+        } catch (error: unknown) {
+            if (error instanceof FirebaseError) {
+                switch (error.code) {
+                    case "auth/popup-closed-by-user":
+                        setError("Se canceló el inicio de sesión.");
+                        break;
+
+                    case "auth/popup-blocked":
+                        setError("Permití las ventanas emergentes del navegador.");
+                        break;
+
+                    case "auth/network-request-failed":
+                        setError("Verificá tu conexión a internet.");
+                        break;
+
+                    case "auth/account-exists-with-different-credential":
+                        setError("Ya existe una cuenta con otro método de acceso.");
+                        break;
+
+                    default:
+                        setError("No se pudo iniciar sesión con Google.");
+                }
+            } else {
+                setError("Ocurrió un error inesperado.");
+            }
+        } finally {
+            setGoogleLoading(false);
+        }
+    }
+
     return (
         <main>
             <h1>Iniciar sesión</h1>
@@ -84,9 +128,21 @@ function Login() {
                 {success && (
                     <p role="status">Sesión iniciada correctamente.</p>
                 )}
-
-                <button type="submit" disabled={loading}>
+                <button type="submit" disabled={loading || googleLoading}>
                     {loading ? "Ingresando..." : "Iniciar sesión"}
+                </button>
+
+                <div className="login-divider">
+                    <span>o</span>
+                </div>
+
+                <button
+                    type="button"
+                    className="btn-google"
+                    onClick={handleGoogleLogin}
+                    disabled={loading || googleLoading}
+                >
+                    {googleLoading ? "Conectando..." : "Continuar con Google"}
                 </button>
             </form>
             <p>
