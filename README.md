@@ -1,142 +1,118 @@
+
 # Gestor Estratégico de Tareas
 
 **Proyecto Integrador — Módulo 4 | Henry**
 
-## Descripción del proyecto
+## Descripción
 
-Gestor Estratégico de Tareas es una aplicación web que permite a los usuarios organizar, administrar y realizar un seguimiento de sus tareas personales.
+Aplicación web para la organización, administración y seguimiento de tareas personales.
 
-El proyecto fue desarrollado como una Single Page Application (SPA), utilizando React y TypeScript, e integrando servicios externos para la autenticación, persistencia de datos y envío de correos electrónicos.
+Desarrollada como una Single Page Application (SPA) con React y TypeScript, integra servicios de autenticación, persistencia de datos y envío de correos electrónicos mediante una arquitectura modular y serverless.
 
-El objetivo principal es ofrecer una experiencia sencilla, segura y accesible desde diferentes dispositivos.
+## Enlaces
 
-## Aplicación desplegada
+- [Aplicación desplegada](https://gestor-estrategico-tareas-beryl.vercel.app/)
+- [Repositorio de GitHub](https://github.com/GonzaBarbaglia1/ProyectoM4-GonzaloBarbaglia)
 
-- Producción: https://gestor-estrategico-tareas-beryl.vercel.app/
-- Repositorio: https://github.com/GonzaBarbaglia1/ProyectoM4-GonzaloBarbaglia
+## Funcionalidades
 
-## Funcionalidades principales
-
-- Registro de usuarios mediante correo electrónico y contraseña.
-- Inicio y cierre de sesión.
-- Persistencia de la sesión.
-- Protección de rutas privadas.
-- Verificación del correo electrónico.
-- Creación, edición y eliminación de tareas.
-- Marcado de tareas como completadas o pendientes.
-- Contadores dinámicos de tareas.
-- Actualización de datos en tiempo real.
-- Persistencia de tareas en Cloud Firestore.
-- Aislamiento de información entre usuarios.
+- Registro e inicio de sesión mediante correo electrónico y contraseña.
+- Autenticación mediante Google.
+- Cierre de sesión, persistencia de sesión y protección de rutas privadas.
+- Envío automático del correo de verificación y actualización de su estado.
+- Creación, edición y eliminación de tareas con título obligatorio y descripción opcional.
+- Cambio de estado entre pendiente y completada.
+- Filtros por estado: todas, realizadas y pendientes.
+- Contadores dinámicos y actualización de datos en tiempo real.
+- Persistencia de tareas y aislamiento de información entre usuarios.
 - Envío de resúmenes de tareas mediante Amazon SES.
-- Manejo de estados de carga y errores.
-- Control de frecuencia de envíos de correo.
+- Control de frecuencia de envíos.
+- Manejo de errores y estados de carga.
 - Diseño responsive con enfoque Mobile First.
 
-## Tecnologías utilizadas
+## Tecnologías
 
-| Tecnología | Finalidad |
+| Área | Tecnologías |
 |---|---|
-| React | Desarrollo de interfaces |
-| TypeScript | Tipado estático |
-| Vite | Entorno de desarrollo y compilación |
-| React Router DOM | Navegación y protección de rutas |
-| CSS | Diseño responsive |
-| Firebase Authentication | Autenticación de usuarios |
-| Cloud Firestore | Base de datos |
-| Firebase Admin SDK | Validación de usuarios y acceso desde el backend |
-| Amazon SES | Envío de correos electrónicos |
-| Vercel Functions | Backend serverless |
-| Vitest | Pruebas automatizadas |
-| React Testing Library | Pruebas de componentes |
-| Oxlint | Análisis estático del código |
-| Git y GitHub | Control de versiones |
-| Vercel | Despliegue de la aplicación |
+| Frontend | React, TypeScript, Vite, CSS |
+| Navegación | React Router DOM |
+| Autenticación | Firebase Authentication |
+| Base de datos | Cloud Firestore |
+| Backend | Vercel Functions, Firebase Admin SDK |
+| Correo electrónico | Amazon SES |
+| Testing | Vitest, React Testing Library |
+| Análisis estático | Oxlint |
+| Control de versiones | Git, GitHub |
+| Despliegue | Vercel |
 
-## Arquitectura del proyecto
+## Arquitectura
 
-La aplicación se encuentra organizada mediante una separación de responsabilidades entre la interfaz de usuario, la lógica de negocio, los servicios externos y el backend.
+El proyecto utiliza una estructura modular basada en la separación de responsabilidades.
 
 | Directorio | Responsabilidad |
 |---|---|
-| src/components | Componentes reutilizables de la interfaz |
-| src/pages | Pantallas de registro, inicio de sesión y dashboard |
-| src/hooks | Hooks personalizados de autenticación y tareas |
-| src/routes | Protección de rutas |
-| src/services | Comunicación con Firebase y el backend |
-| src/types | Interfaces y tipos de TypeScript |
-| api | Endpoint serverless para el envío de correos |
-| server | Configuración de Firebase Admin, Amazon SES y control de envíos |
-| tests | Pruebas automatizadas |
-| public | Recursos públicos |
+| `src/components` | Componentes reutilizables |
+| `src/pages` | Pantallas de la aplicación |
+| `src/hooks` | Lógica de autenticación y tareas |
+| `src/routes` | Protección de rutas |
+| `src/services` | Comunicación con servicios externos |
+| `src/types` | Interfaces y tipos de TypeScript |
+| `api` | Endpoint serverless |
+| `server` | Firebase Admin, Amazon SES y control de envíos |
+| `tests` | Pruebas automatizadas |
+| `public` | Recursos públicos |
 
-Esta estructura facilita el mantenimiento del código y permite incorporar nuevas funcionalidades de manera organizada.
+### Flujo de funcionamiento
 
-## Flujo de funcionamiento
-
-1. El usuario se registra o inicia sesión mediante Firebase Authentication.
-2. La aplicación verifica el estado de autenticación y habilita el acceso al dashboard.
-3. Las tareas se almacenan en Firestore asociadas al identificador único del usuario.
-4. Mediante onSnapshot, la interfaz se actualiza automáticamente cuando se producen cambios en la base de datos.
-5. Al solicitar un resumen por correo, el frontend envía el token de autenticación al backend.
-6. El backend valida el token mediante Firebase Admin.
-7. Se consultan exclusivamente las tareas correspondientes al usuario autenticado.
-8. Se verifica el límite de envíos permitido.
-9. Amazon SES procesa el envío del resumen al correo electrónico del usuario.
+1. Firebase Authentication administra la identidad y sesión del usuario.
+2. Las rutas protegidas permiten el acceso al dashboard.
+3. Firestore almacena las tareas asociadas al UID de su propietario.
+4. La suscripción mediante `onSnapshot` mantiene sincronizada la interfaz.
+5. Al solicitar un resumen, el frontend envía el token de autenticación al backend.
+6. El backend valida la identidad, el correo electrónico y los límites de envío.
+7. Se consultan las tareas del usuario y se genera el correo mediante Amazon SES.
 
 ## Instalación y ejecución local
 
-### Requisitos previos
+### Requisitos
 
-- Node.js 24.x.
-- npm.
+- Node.js 24.x y npm.
 - Git.
-- Una cuenta de Firebase.
-- Una cuenta de AWS con Amazon SES configurado.
-- Una cuenta de Vercel para utilizar el entorno serverless.
+- Proyecto de Firebase configurado.
+- Cuenta de AWS con Amazon SES configurado.
+- Cuenta de Vercel para la ejecución serverless.
 
-### Clonar el repositorio
+### Instalación
 
 ```bash
 git clone https://github.com/GonzaBarbaglia1/ProyectoM4-GonzaloBarbaglia.git
 cd ProyectoM4-GonzaloBarbaglia
-```
-
-### Instalar las dependencias
-
-```bash
 npm ci
 ```
 
-### Configurar las variables de entorno
-
 Crear un archivo `.env` en la raíz del proyecto utilizando `.env.example` como referencia.
 
-Completar las variables con las credenciales correspondientes a los servicios utilizados.
+En Firebase, habilitar los proveedores de correo electrónico y contraseña y Google, configurar los dominios autorizados y publicar las reglas de `firestore.rules`.
 
-### Ejecutar el frontend
+### Ejecución del frontend
 
 ```bash
 npm run dev
 ```
 
-La aplicación estará disponible, por defecto, en:
+URL predeterminada: http://localhost:5173
 
-http://localhost:5173
-
-### Ejecutar la aplicación con el backend serverless
+### Ejecución con backend serverless
 
 ```bash
 npx vercel dev
 ```
 
-En caso de ser solicitado, iniciar sesión en Vercel y vincular el proyecto.
+URL predeterminada: http://localhost:3000
 
-La aplicación estará disponible, por defecto, en:
+Si se solicita, iniciar sesión en Vercel y vincular el proyecto.
 
-http://localhost:3000
-
-Este entorno permite probar la integración completa, incluyendo el envío de correos electrónicos.
+Este entorno permite ejecutar la aplicación completa, incluyendo el envío de correos electrónicos.
 
 ## Variables de entorno
 
@@ -168,195 +144,124 @@ AWS_SECRET_ACCESS_KEY=
 SES_FROM_EMAIL=
 ```
 
-Las variables con prefijo VITE_ corresponden a la configuración pública del frontend.
+Las variables con prefijo `VITE_` corresponden a la configuración pública del frontend.
 
-Las credenciales de Firebase Admin y AWS deben permanecer exclusivamente en el entorno del servidor.
-
-Los archivos que contienen credenciales reales se encuentran excluidos del control de versiones mediante `.gitignore`.
-
-El archivo `.env.example` se incluye únicamente como referencia y no contiene credenciales reales.
+Las credenciales de Firebase Admin y AWS permanecen exclusivamente en el servidor. Los archivos con credenciales reales están excluidos del control de versiones mediante `.gitignore`.
 
 ## Seguridad
 
-Durante el desarrollo se implementaron diferentes medidas de seguridad:
-
 - Protección de rutas mediante autenticación.
-- Validación de tokens de Firebase en el backend.
-- Reglas de seguridad de Firestore.
-- Asociación de cada tarea al identificador de su propietario.
-- Restricción de acceso a información perteneciente a otros usuarios.
-- Verificación del correo electrónico antes de solicitar un resumen.
+- Validación de tokens mediante Firebase Admin SDK.
+- Reglas de Firestore basadas en autenticación, propiedad y validación de datos.
+- Aislamiento de tareas mediante el UID del usuario.
+- Verificación del correo electrónico para solicitar resúmenes.
 - Obtención del destinatario desde el token autenticado.
 - Consulta de tareas directamente desde el backend.
 - Protección de credenciales mediante variables de entorno.
 - Restricción del endpoint de correo al método POST.
-- Control de frecuencia de envíos mediante transacciones de Firestore.
+- Control de frecuencia mediante transacciones de Firestore.
 
-El sistema permite un intento de envío por usuario cada 60 segundos y establece un límite global de 50 intentos diarios, contabilizados según la fecha UTC.
+El sistema permite un intento de envío por usuario cada 60 segundos y un máximo global de 50 intentos diarios, contabilizados según la fecha UTC.
 
-Estas restricciones buscan reducir el uso abusivo del servicio de correo electrónico.
-
-Las reglas de seguridad de la base de datos se encuentran documentadas en el archivo `firestore.rules` y deben publicarse en Firebase para que sean efectivas.
+Las reglas de seguridad se encuentran en `firestore.rules` y deben publicarse en Firebase para ser efectivas.
 
 ## Pruebas automatizadas
 
-El proyecto utiliza Vitest y React Testing Library para verificar el comportamiento de diferentes componentes y servicios.
+El proyecto utiliza Vitest y React Testing Library para verificar componentes, servicios y lógica del backend.
 
 | Archivo | Pruebas |
 |---|---:|
-| TodoForm.test.tsx | 4 |
-| TodoItem.test.tsx | 3 |
-| emailService.test.ts | 3 |
-| send-summary.test.ts | 4 |
-| rateLimit.test.ts | 3 |
-| **Total** | **17** |
+| `TodoForm.test.tsx` | 6 |
+| `TodoItem.test.tsx` | 5 |
+| `emailService.test.ts` | 3 |
+| `send-summary.test.ts` | 4 |
+| `rateLimit.test.ts` | 3 |
+| **Total** | **21** |
 
-Las pruebas incluyen:
+Las pruebas contemplan validación de formularios, descripción opcional, operaciones sobre tareas, conservación de datos ante errores, autenticación de solicitudes, manejo de respuestas del servidor y límites de envío.
 
-- Validación de formularios.
-- Creación, edición y eliminación de tareas.
-- Cambio de estado de tareas.
-- Conservación de datos ante errores.
-- Envío de tokens de autenticación.
-- Manejo de respuestas inesperadas del servidor.
-- Validación de solicitudes al backend.
-- Simulación de errores de Amazon SES.
-- Control de frecuencia y límite diario de envíos.
-
-Para ejecutar las pruebas:
+### Comandos de verificación
 
 ```bash
 npm run test
-```
-
-Para ejecutar las pruebas en modo observación:
-
-```bash
 npm run test:watch
-```
-
-Para verificar la calidad del código:
-
-```bash
 npm run lint
-```
-
-Para comprobar el tipado del backend:
-
-```bash
 npx tsc -p tsconfig.server.json
-```
-
-Para generar la compilación de producción:
-
-```bash
 npm run build
 ```
 
-Al cierre del desarrollo se obtuvieron 17 pruebas automatizadas aprobadas.
-
-También se realizaron pruebas manuales en producción para verificar la autenticación, persistencia de datos, aislamiento entre usuarios, funcionamiento del CRUD, recepción de correos electrónicos y control de frecuencia de envíos.
+Las pruebas automatizadas se complementan con verificaciones manuales de autenticación, persistencia, aislamiento entre usuarios, operaciones CRUD y recepción de correos.
 
 ## Despliegue
 
-La aplicación se encuentra desplegada en Vercel y vinculada a su repositorio de GitHub.
+La aplicación está alojada en Vercel y vinculada a GitHub. Los cambios publicados en la rama `main` generan automáticamente un nuevo despliegue.
 
-Los cambios publicados en la rama main generan automáticamente un nuevo despliegue.
+Las variables de entorno se configuran desde Vercel.
 
-Las variables de entorno necesarias fueron configuradas en el entorno de producción de Vercel.
+El archivo `vercel.json` define las redirecciones internas de las rutas `/login` y `/register`, permitiendo su acceso directo sin interferir con los recursos del frontend ni con el backend.
 
-Se incorporó un archivo `vercel.json` para permitir la navegación directa a las rutas de la SPA sin interferir con el endpoint del backend.
-
-El endpoint encargado del envío de correos electrónicos es:
+### Endpoint
 
 ```text
 POST /api/send-summary
 ```
 
-Este endpoint requiere un token de autenticación válido y un usuario con correo electrónico verificado.
+Requiere un token de Firebase válido y un usuario con correo electrónico verificado.
 
 ## Limitaciones y consideraciones técnicas
 
-### Amazon SES Sandbox
+### Amazon SES
 
-El servicio de Amazon SES se encuentra configurado en modo Sandbox.
+El servicio opera en modo Sandbox, por lo que los envíos están limitados a destinatarios previamente verificados en AWS.
 
-Por este motivo, el envío de correos electrónicos está limitado a destinatarios previamente verificados en AWS.
+La verificación del correo mediante Firebase, incluyendo la autenticación con Google, no reemplaza este requisito.
 
-La verificación del correo mediante Firebase Authentication no reemplaza la verificación requerida por Amazon SES.
-
-Para habilitar el envío a destinatarios no verificados sería necesario solicitar acceso a producción en AWS.
+Para eliminar dicha restricción es necesario solicitar acceso a producción en Amazon SES.
 
 ### Compatibilidad de dependencias
 
-Durante el despliegue se detectó una incompatibilidad entre módulos ESM y CommonJS relacionada con Firebase Admin, jwks-rsa y jose.
+Se utiliza un `override` en `package.json` para establecer `jose` en la versión 4.15.9 como dependencia de `jwks-rsa`, debido a una incompatibilidad entre módulos ESM y CommonJS relacionada con Firebase Admin.
 
-Para resolverla se incorporó un override en package.json que permite utilizar jose 4.15.9 como dependencia de jwks-rsa.
-
-Esta solución fue validada mediante pruebas locales y mediante el funcionamiento efectivo de la aplicación en producción.
-
-Se considera una solución temporal, que deberá revisarse cuando las bibliotecas involucradas ofrezcan una alternativa compatible.
+Esta solución es temporal y deberá revisarse ante futuras actualizaciones.
 
 ### Auditoría de seguridad
 
-Al realizar la auditoría de dependencias mediante:
+La auditoría realizada mediante:
 
 ```bash
 npm audit --omit=dev
 ```
 
-No se detectaron vulnerabilidades en el conjunto de dependencias de producción analizado.
+No detectó vulnerabilidades en las dependencias de producción analizadas.
 
-Sin embargo, la auditoría completa informó 36 vulnerabilidades relacionadas con dependencias de desarrollo, principalmente asociadas a las herramientas de Vercel.
+La auditoría completa informó 36 vulnerabilidades en dependencias de desarrollo, principalmente relacionadas con las herramientas de Vercel.
 
-Se decidió no aplicar actualizaciones forzadas antes de la entrega debido al riesgo de introducir incompatibilidades.
-
-Estas vulnerabilidades permanecen pendientes de revisión y pueden afectar el entorno de desarrollo o compilación. El resultado de la auditoría de producción no garantiza la ausencia de riesgos de seguridad.
+Se evitaron actualizaciones forzadas por el riesgo de introducir incompatibilidades. Estas vulnerabilidades permanecen pendientes de revisión y el resultado de producción no garantiza la ausencia de riesgos.
 
 ### Rendimiento
 
-La compilación de Vite genera una advertencia relacionada con el tamaño del paquete JavaScript.
-
-La aplicación compila y funciona correctamente, aunque queda pendiente evaluar técnicas de división de código para optimizar los tiempos de carga.
+Vite genera una advertencia por el tamaño del paquete JavaScript. Queda pendiente evaluar técnicas de división de código para optimizar los tiempos de carga.
 
 ## Uso de inteligencia artificial
 
-Durante el desarrollo del proyecto se utilizaron herramientas de inteligencia artificial como apoyo al aprendizaje y a la resolución de problemas técnicos.
+Se utilizaron ChatGPT y Google Antigravity como herramientas de asistencia técnica y aprendizaje durante el desarrollo.
 
-Las herramientas utilizadas fueron ChatGPT y Google Antigravity.
+Su participación incluyó planificación, comprensión de React y TypeScript, arquitectura, integración de servicios, diagnóstico de errores, diseño de pruebas, seguridad y documentación.
 
-La asistencia se empleó principalmente para:
+Las propuestas fueron evaluadas mediante implementación incremental, pruebas, análisis de logs y auditorías de dependencias.
 
-- Planificar las etapas de desarrollo.
-- Comprender conceptos de React y TypeScript.
-- Organizar la arquitectura del proyecto.
-- Analizar alternativas de implementación.
-- Comprender la integración con Firebase y Amazon SES.
-- Interpretar errores de compilación y despliegue.
-- Diseñar pruebas automatizadas.
-- Revisar medidas de seguridad.
-- Elaborar documentación técnica.
+La integración de Firebase Admin con Vercel presentó dificultades de compatibilidad y configuración de credenciales. La resolución de estos problemas permitió comprender la importancia de validar las recomendaciones generadas por IA antes de incorporarlas al proyecto.
 
-Se trabajó mediante una metodología incremental, incorporando funcionalidades, realizando pruebas y registrando los avances mediante commits descriptivos.
+El desarrollador participó activamente en la implementación, comprensión y validación de las soluciones adoptadas.
 
-Uno de los principales desafíos fue la integración del backend con Vercel, donde se presentaron problemas relacionados con la compatibilidad de dependencias y el formato de las credenciales de Firebase Admin.
+## Mejoras futuras
 
-Las soluciones sugeridas por la inteligencia artificial fueron evaluadas mediante pruebas, análisis de logs y auditorías de dependencias antes de confirmar su funcionamiento.
-
-No todas las alternativas propuestas inicialmente resultaron exitosas. Esto permitió comprender la importancia de verificar las recomendaciones, evitar modificaciones innecesarias y tomar decisiones fundamentadas en los resultados obtenidos.
-
-La inteligencia artificial fue utilizada como una herramienta de asistencia y aprendizaje, manteniendo la participación activa del desarrollador en la implementación, comprensión y validación del proyecto.
-
-## Posibles mejoras futuras
-
-- Incorporar filtros por estado de las tareas.
-- Agregar prioridades y fechas de vencimiento.
+- Incorporar prioridades y fechas de vencimiento.
 - Implementar recuperación de contraseña.
-- Mejorar la optimización de recursos.
+- Optimizar el tamaño de los recursos del frontend.
 - Ampliar la cobertura de pruebas automatizadas.
 - Incorporar pruebas de integración con Firebase Emulator Suite.
-- Resolver las vulnerabilidades pendientes de desarrollo.
-- Revisar la necesidad del override de dependencias.
+- Revisar vulnerabilidades y compatibilidad de dependencias.
 - Solicitar acceso a producción en Amazon SES.
 
 ## Autor
@@ -365,8 +270,6 @@ La inteligencia artificial fue utilizada como una herramienta de asistencia y ap
 
 Estudiante de Desarrollo Full Stack — Henry.
 
-GitHub: https://github.com/GonzaBarbaglia1
-
-Proyecto Integrador — Módulo 4
+[GitHub](https://github.com/GonzaBarbaglia1)
 
 Diciembre de 2026.
