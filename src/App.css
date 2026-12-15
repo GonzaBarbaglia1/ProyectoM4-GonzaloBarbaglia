@@ -1,4 +1,6 @@
-/* Contenedor principal */
+/* ==============================
+   CONTENEDOR PRINCIPAL
+   ============================== */
 
 #root {
   min-height: 100vh;
@@ -8,162 +10,307 @@ main {
   width: 100%;
   max-width: 1100px;
   margin: 0 auto;
-  padding: 20px 16px;
+  padding: 24px 16px;
 }
+
+/* Encabezado */
 
 h1 {
   font-size: 1.8rem;
+  font-weight: 700;
   text-align: center;
-  margin: 0 0 24px;
+  letter-spacing: 1px;
+  margin: 0 0 28px;
+  color: #d4af37;
+  text-shadow: 0 0 18px rgba(212, 175, 55, 0.25);
 }
 
-/* Contadores de tareas */
+h1::before {
+  content: "✧";
+  display: block;
+  font-size: 2.5rem;
+  margin-bottom: 8px;
+}
+
+h1::after {
+  content: "";
+  display: block;
+  width: 140px;
+  height: 2px;
+  margin: 16px auto 0;
+  background: linear-gradient(90deg,
+      transparent,
+      #d4af37,
+      transparent);
+}
+
+/* ==============================
+   BOTONES GENERALES
+   ============================== */
+
+main>button,
+.email-summary button,
+main>form button {
+  background: linear-gradient(135deg, #e8ca76, #c49b2c);
+  color: #080f20;
+  border: 1px solid #d4af37;
+  border-radius: 8px;
+  padding: 12px 20px;
+  font-weight: bold;
+  margin-bottom: 12px;
+}
+
+main>button:hover:not(:disabled),
+.email-summary button:hover:not(:disabled),
+main>form button:hover:not(:disabled) {
+  background: #f0d78e;
+  box-shadow: 0 0 18px rgba(212, 175, 55, 0.3);
+}
+
+main>button {
+  margin-right: 8px;
+}
+
+/* ==============================
+   CONTADORES DE TAREAS
+   ============================== */
 
 .task-summary {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin-bottom: 24px;
+  gap: 10px;
+  margin: 24px 0;
 }
 
 .task-summary div {
-  background-color: var(--color-surface);
+  min-width: 0;
+  background: linear-gradient(145deg, #1b2e49, #14243b);
   border: 1px solid var(--color-border);
+  border-top: 4px solid #d4af37;
   border-radius: 12px;
-  padding: 16px 8px;
+  padding: 20px 6px;
   text-align: center;
+  box-shadow: var(--shadow-card);
+}
+
+.task-summary div:nth-child(2) {
+  border-top-color: #e4aa65;
+}
+
+.task-summary div:nth-child(3) {
+  border-top-color: #8bc6a0;
 }
 
 .task-summary h2 {
-  font-size: 0.85rem;
+  font-size: 0.8rem;
+  font-weight: normal;
   margin: 0;
-  color: var(--color-muted);
+  color: #f3e5c3;
+  overflow-wrap: anywhere;
 }
 
 .task-summary p {
   font-size: 2rem;
   font-weight: bold;
-  margin: 12px 0 0;
-  color: var(--color-primary);
+  margin: 10px 0 0;
+  color: #d4af37;
 }
 
-/* Formulario de creación de tareas */
+.task-summary div:nth-child(2) p {
+  color: #e4aa65;
+}
+
+.task-summary div:nth-child(3) p {
+  color: #8bc6a0;
+}
+
+/* ==============================
+   RESUMEN POR CORREO
+   ============================== */
+
+.email-summary {
+  background-color: #14243b;
+  color: #f3e5c3;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow-card);
+}
+
+.email-summary h2 {
+  font-size: 1.2rem;
+  margin: 0 0 16px;
+  color: #d4af37;
+}
+
+.email-summary button {
+  width: 100%;
+  margin-bottom: 0;
+}
+
+/* ==============================
+   FORMULARIOS
+   ============================== */
 
 main>form {
   display: flex;
   flex-direction: column;
   gap: 12px;
   background-color: var(--color-surface);
-  padding: 20px;
+  padding: 24px;
   border: 1px solid var(--color-border);
   border-radius: 12px;
-  margin-bottom: 24px;
+  margin-bottom: 28px;
+  box-shadow: var(--shadow-card);
 }
 
 main>form label {
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   font-weight: bold;
+  color: #f3e5c3;
 }
 
 main>form input,
-main>form textarea {
+main>form textarea,
+article input:not([type="checkbox"]),
+article textarea {
   width: 100%;
-  padding: 12px;
-  border: 1px solid var(--color-border);
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid #bba16a;
   border-radius: 8px;
+  background-color: #f3e5c3;
+  color: #14243b;
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 1rem;
 }
 
-main>form textarea {
-  min-height: 100px;
+input::placeholder,
+textarea::placeholder {
+  color: #75664c;
+}
+
+main>form textarea,
+article textarea {
+  min-height: 110px;
   resize: vertical;
 }
 
-main>form button {
-  background-color: var(--color-primary);
-  color: white;
-  border: none;
-  border-radius: 8px;
-  padding: 12px;
-  font-weight: bold;
+main>form input:focus,
+main>form textarea:focus,
+article input:not([type="checkbox"]):focus,
+article textarea:focus {
+  background-color: #fff4d9;
+  border-color: #d4af37;
 }
 
-/* Tarjetas de tareas */
+main>form button {
+  width: 100%;
+  margin: 8px 0 0;
+  padding: 14px;
+}
+
+/* ==============================
+   TARJETAS DE TAREAS
+   ============================== */
 
 article {
-  background-color: var(--color-surface);
+  background-color: #14243b;
   border: 1px solid var(--color-border);
   border-radius: 12px;
   padding: 20px;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-card);
 }
 
 article h2 {
   font-size: 1.2rem;
+  font-weight: bold;
   margin: 12px 0 8px;
+  color: #f3e5c3;
   overflow-wrap: anywhere;
 }
 
 article p {
+  font-family: "Segoe UI", Arial, sans-serif;
   font-size: 0.95rem;
   color: var(--color-muted);
-  line-height: 1.5;
+  line-height: 1.6;
   overflow-wrap: anywhere;
 }
 
 article label {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   font-size: 0.85rem;
+  color: #f3e5c3;
 }
 
 article input[type="checkbox"] {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--color-success);
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  accent-color: #d4af37;
   cursor: pointer;
 }
 
-/* Botones de tareas */
+article input:not([type="checkbox"]),
+article textarea {
+  margin-bottom: 12px;
+}
+
+/* ==============================
+   BOTONES DE TAREAS
+   ============================== */
 
 article button {
-  padding: 10px 14px;
-  border: none;
+  padding: 10px 18px;
+  border: 1px solid transparent;
   border-radius: 8px;
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   font-weight: bold;
-  margin: 8px 4px;
+  margin: 8px 4px 0 0;
+}
+
+article button:hover:not(:disabled) {
+  filter: brightness(1.2);
+  box-shadow: var(--shadow-card);
 }
 
 .btn-edit {
-  background-color: #eef2ff;
-  color: var(--color-primary);
+  background-color: #263b55;
+  color: #f3e5c3;
+  border-color: #776238;
 }
 
 .btn-delete {
-  background-color: #fee2e2;
-  color: var(--color-danger);
+  background-color: #782d36;
+  color: #ffe1dc;
 }
 
 .btn-save {
-  background-color: var(--color-success);
-  color: white;
+  background-color: #245c43;
+  color: #e2f5e7;
 }
 
 .btn-cancel {
-  background-color: #e2e8f0;
-  color: var(--color-text);
+  background-color: #34445b;
+  color: #f3e5c3;
 }
 
-/* Estados de las tareas */
+/* ==============================
+   ESTADOS DE LAS TAREAS
+   ============================== */
 
 .task-card.pending {
-  border-left: 4px solid #f59e0b;
+  border-left: 5px solid #d4af37;
 }
 
 .task-card.completed {
-  border-left: 4px solid var(--color-success);
-  background-color: #f0fdf4;
+  border-left: 5px solid #8bc6a0;
+  background-color: #142e2c;
 }
 
 .task-card.completed h2 {
@@ -173,23 +320,49 @@ article button {
 
 .task-status {
   display: inline-block;
-  padding: 6px 10px;
+  padding: 6px 12px;
   border-radius: 20px;
   font-size: 0.8rem;
   font-weight: bold;
 }
 
 .pending .task-status {
-  background-color: #fef3c7;
-  color: #92400e;
+  background-color: #48371e;
+  color: #f0d78e;
 }
 
 .completed .task-status {
-  background-color: #dcfce7;
-  color: var(--color-success);
+  background-color: #204b39;
+  color: #a6e2b7;
 }
 
-/* Tablets */
+/* ==============================
+   MENSAJES DE ERROR Y ÉXITO
+   ============================== */
+
+[role="alert"] {
+  padding: 12px;
+  border: 1px solid #782d36;
+  border-radius: 8px;
+  background-color: #54232d;
+  color: #ffd1d1;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+[role="status"] {
+  padding: 12px;
+  border: 1px solid #397458;
+  border-radius: 8px;
+  background-color: #204b39;
+  color: #c3f3d3;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+/* ==============================
+   TABLETS
+   ============================== */
 
 @media (min-width: 768px) {
   main {
@@ -197,23 +370,33 @@ article button {
   }
 
   h1 {
-    font-size: 2.2rem;
+    font-size: 2.3rem;
   }
 
   .task-summary {
-    gap: 16px;
+    gap: 20px;
   }
 
   .task-summary div {
-    padding: 24px;
+    padding: 26px;
   }
 
   .task-summary h2 {
     font-size: 1rem;
   }
+
+  main>form {
+    padding: 30px;
+  }
+
+  .email-summary button {
+    width: auto;
+  }
 }
 
-/* Computadoras */
+/* ==============================
+   COMPUTADORAS
+   ============================== */
 
 @media (min-width: 1024px) {
   main {
@@ -221,10 +404,14 @@ article button {
   }
 
   h1 {
-    font-size: 2.5rem;
+    font-size: 2.8rem;
   }
 
   .task-summary p {
-    font-size: 2.5rem;
+    font-size: 2.8rem;
+  }
+
+  article {
+    padding: 26px;
   }
 }
