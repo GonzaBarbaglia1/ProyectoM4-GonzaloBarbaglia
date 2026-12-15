@@ -1,3 +1,4 @@
+import "@testing-library/jest-dom/vitest";
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -20,7 +21,6 @@ describe("TodoForm", () => {
         })).toBeInTheDocument();
     });
 
-    // Prueba 2: validación de campos vacíos
     // Prueba 2: validación del título obligatorio
     it("no debe crear una tarea sin título", async () => {
         const onAddTask = vi.fn().mockResolvedValue(undefined);
