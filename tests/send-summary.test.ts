@@ -1,8 +1,12 @@
-import { describe, it, expect, vi } from "vitest";
+
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import handler from "../api/send-summary";
 import { adminAuth, adminDb } from "../server/firebaseAdmin";
-import { sendEmail } from "../server/emailService";
+import {
+    sendEmail,
+    checkEmailVerification
+} from "../server/emailService";
 import { canSendEmail } from "../server/rateLimit";
 
 vi.mock("../server/firebaseAdmin", () => ({
@@ -16,6 +20,7 @@ vi.mock("../server/firebaseAdmin", () => ({
 
 vi.mock("../server/emailService", () => ({
     sendEmail: vi.fn(),
+    checkEmailVerification: vi.fn(),
 }));
 
 vi.mock("../server/rateLimit", () => ({
@@ -33,6 +38,10 @@ function createResponse() {
 }
 
 describe("API de envío de resumen", () => {
+
+    beforeEach(() => {
+        vi.clearAllMocks();
+    });
 
     it("debe rechazar solicitudes GET", async () => {
         const req = {
@@ -74,12 +83,49 @@ describe("API de envío de resumen", () => {
 
         expect(res.status).toHaveBeenCalledWith(401);
     });
+
+    it("debe rechazar correos no verificados en Amazon SES", async () => {
+        vi.mocked(adminAuth.verifyIdToken).mockResolvedValueOnce({
+            uid: "usuario-test",
+            email: "test@example.com",
+            email_verified: true,
+        } as Awaited<ReturnType<typeof adminAuth.verifyIdToken>>);
+
+        vi.mocked(checkEmailVerification).mockResolvedValueOnce(false);
+
+        const req = {
+            method: "POST",
+            headers: {
+                authorization: "Bearer token-test",
+            },
+        } as VercelRequest;
+
+        const res = createResponse();
+
+        await handler(req, res as unknown as VercelResponse);
+
+        expect(checkEmailVerification).toHaveBeenCalledWith(
+            "test@example.com"
+        );
+
+        expect(res.status).toHaveBeenCalledWith(403);
+
+        expect(res.json).toHaveBeenCalledWith({
+            error: "Debés confirmar la verificación de Amazon SES antes de enviar el resumen.",
+        });
+
+        expect(sendEmail).not.toHaveBeenCalled();
+        expect(canSendEmail).not.toHaveBeenCalled();
+    });
+
     it("debe responder con error 500 si falla Amazon SES", async () => {
         vi.mocked(adminAuth.verifyIdToken).mockResolvedValueOnce({
             uid: "usuario-test",
             email: "test@example.com",
             email_verified: true,
         } as Awaited<ReturnType<typeof adminAuth.verifyIdToken>>);
+
+        vi.mocked(checkEmailVerification).mockResolvedValueOnce(true);
 
         Object.assign(adminDb, {
             collection: vi.fn().mockReturnValue({
@@ -117,7 +163,9 @@ describe("API de envío de resumen", () => {
         await handler(req, res as unknown as VercelResponse);
 
         expect(sendEmail).toHaveBeenCalledTimes(1);
+
         expect(res.status).toHaveBeenCalledWith(500);
+
         expect(res.json).toHaveBeenCalledWith({
             error: "No se pudo enviar el resumen de tareas.",
         });

@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import TodoForm from "../components/TodoForm";
 import TodoList from "../components/TodoList";
@@ -7,8 +8,16 @@ import {
   refreshEmailVerification
 } from "../services/authService";
 import { useTasks } from "../hooks/useTasks";
-import { createTask, updateTask, toggleTask, deleteTask, } from "../services/taskService";
-import { sendTaskSummary } from "../services/emailService";
+import {
+  createTask,
+  updateTask,
+  toggleTask,
+  deleteTask
+} from "../services/taskService";
+import {
+  sendTaskSummary,
+  verifySesEmail
+} from "../services/emailService";
 
 type TaskFilter = "all" | "completed" | "pending";
 
@@ -23,9 +32,23 @@ function Dashboard({ userId }: DashboardProps) {
   const [sendingEmail, setSendingEmail] = useState<boolean>(false);
   const [emailMessage, setEmailMessage] = useState<string>("");
   const [emailError, setEmailError] = useState<string>("");
+  const [logoutError, setLogoutError] = useState<string>("");
+  const [loggingOut, setLoggingOut] = useState<boolean>(false);
+  const [verificationError, setVerificationError] = useState<string>("");
+  const [emailVerified, setEmailVerified] = useState<boolean>(
+    auth.currentUser?.emailVerified ?? false
+  );
+
+  // Estados de verificación de Amazon SES
+  const [sesVerified, setSesVerified] = useState(false);
+  const [sesChecking, setSesChecking] = useState(false);
+  const [sesMessage, setSesMessage] = useState("");
+  const [sesError, setSesError] = useState("");
+
   const totalTasks = tasks.length;
   const pendingTasks = tasks.filter((task) => !task.completed).length;
   const completedTasks = tasks.filter((task) => task.completed).length;
+
   const filteredTasks = tasks.filter((task) => {
     if (filter === "completed") {
       return task.completed;
@@ -37,12 +60,6 @@ function Dashboard({ userId }: DashboardProps) {
 
     return true;
   });
-  const [logoutError, setLogoutError] = useState<string>("");
-  const [loggingOut, setLoggingOut] = useState<boolean>(false);
-  const [verificationError, setVerificationError] = useState<string>("");
-  const [emailVerified, setEmailVerified] = useState<boolean>(
-    auth.currentUser?.emailVerified ?? false
-  );
 
   async function handleLogout() {
     setLogoutError("");
@@ -57,6 +74,7 @@ function Dashboard({ userId }: DashboardProps) {
     }
   }
 
+  // Verificación automática de Firebase
   useEffect(() => {
     if (emailVerified) return;
 
@@ -115,7 +133,78 @@ function Dashboard({ userId }: DashboardProps) {
       );
     };
   }, [emailVerified]);
+
+  // Verificación automática de Amazon SES
+  useEffect(() => {
+    if (!emailVerified || sesVerified) return;
+
+    let active = true;
+    let checking = false;
+
+    async function checkSesVerification() {
+      if (!active || checking) return;
+
+      checking = true;
+      setSesChecking(true);
+      setSesError("");
+
+      try {
+        const result = await verifySesEmail();
+
+        if (active) {
+          setSesVerified(result.verified);
+          setSesMessage(result.message);
+        }
+      } catch (error) {
+        if (active) {
+          setSesError(
+            error instanceof Error
+              ? error.message
+              : "No se pudo verificar el correo en Amazon SES."
+          );
+        }
+      } finally {
+        checking = false;
+
+        if (active) {
+          setSesChecking(false);
+        }
+      }
+    }
+
+    function handleVisibilityChange() {
+      if (document.visibilityState === "visible") {
+        void checkSesVerification();
+      }
+    }
+
+    void checkSesVerification();
+
+    window.addEventListener("focus", checkSesVerification);
+
+    document.addEventListener(
+      "visibilitychange",
+      handleVisibilityChange
+    );
+
+    return () => {
+      active = false;
+
+      window.removeEventListener(
+        "focus",
+        checkSesVerification
+      );
+
+      document.removeEventListener(
+        "visibilitychange",
+        handleVisibilityChange
+      );
+    };
+  }, [emailVerified, sesVerified]);
+
   async function handleSendSummary() {
+    if (!emailVerified || !sesVerified || sendingEmail) return;
+
     setEmailMessage("");
     setEmailError("");
     setSendingEmail(true);
@@ -136,6 +225,7 @@ function Dashboard({ userId }: DashboardProps) {
       setSendingEmail(false);
     }
   }
+
   useEffect(() => {
     document.title = `${pendingTasks} pendientes | Gestor de tareas`;
   }, [pendingTasks]);
@@ -189,9 +279,11 @@ function Dashboard({ userId }: DashboardProps) {
       throw error;
     }
   }
+
   return (
     <main>
       <h1>Gestor estratégico de tareas</h1>
+
       <button
         type="button"
         onClick={handleLogout}
@@ -233,13 +325,39 @@ function Dashboard({ userId }: DashboardProps) {
           <p>{completedTasks}</p>
         </div>
       </section>
+
       <section className="email-summary">
+
+        {emailVerified && (
+          <>
+            {sesChecking ? (
+              <p role="status">
+                Comprobando autorización de envío...
+              </p>
+            ) : sesVerified ? (
+              <p role="status" className="verification-success">
+                Envío de correos habilitado.
+              </p>
+            ) : sesError ? (
+              <p role="alert">{sesError}</p>
+            ) : (
+              <p className="verification-pending" role="status">
+                {sesMessage || "Verificación de envío pendiente."}
+                {" "}Revisá tu correo para confirmar el enlace
+                de Amazon SES.
+              </p>
+            )}
+          </>
+        )}
+
         <button
           type="button"
           onClick={handleSendSummary}
           disabled={
             sendingEmail ||
             !emailVerified ||
+            !sesVerified ||
+            sesChecking ||
             loading ||
             !!error ||
             tasks.length === 0
@@ -258,6 +376,7 @@ function Dashboard({ userId }: DashboardProps) {
           <p role="alert">{emailError}</p>
         )}
       </section>
+
       <TodoForm onAddTask={handleAddTask} />
 
       <section className="task-filters" aria-label="Filtrar tareas">

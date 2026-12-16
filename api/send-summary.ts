@@ -1,6 +1,9 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { adminAuth, adminDb } from "../server/firebaseAdmin.js";
-import { sendEmail } from "../server/emailService.js";
+import {
+    sendEmail,
+    checkEmailVerification
+} from "../server/emailService.js";
 import { canSendEmail } from "../server/rateLimit.js";
 
 export default async function handler(
@@ -40,6 +43,14 @@ export default async function handler(
         });
     }
     try {
+        const sesVerified = await checkEmailVerification(email);
+
+        if (!sesVerified) {
+            return res.status(403).json({
+                error: "Debés confirmar la verificación de Amazon SES antes de enviar el resumen.",
+            });
+        }
+
         const snapshot = await adminDb
             .collection("tasks")
             .where("userId", "==", userId)
